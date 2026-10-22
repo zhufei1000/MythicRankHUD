@@ -13,7 +13,7 @@ World of Warcraft (Midnight) Mythic+ rank HUD. Estimates regional M+ rank and pr
 | 仓库根目录（`MythicRankHUD.toc`） | 国际版（英文界面） | `/myrank` |
 | `releases/QFXMythicRankHUD/`（叠加层） | 中文版（zhCN / zhTW / enUS 本地化） | `/qfxrank` |
 
-当前版本 / Current version: **1.6.10**。
+当前版本 / Current version: **1.7.0**。
 
 ## 安装 / Install
 
@@ -22,6 +22,10 @@ World of Warcraft (Midnight) Mythic+ rank HUD. Estimates regional M+ rank and pr
 Copy the `MythicRankHUD` or `QFXMythicRankHUD` folder into `Interface\AddOns\`, then restart the client or `/reload`.
 
 数据包（可选，用于排名估算）：`QFXMythicRankData_CN / _US / _EU / _KR / _TW`。
+
+支持吸附到荔枝组队（LycheeGroup）、GroupFinder、PremadeGroupBoard、集合石及暴雪原生组队窗口。打开窗口后自动显示顶部赛季条和左侧信息板；荔枝组队的界面组件保持按需加载。
+
+Automatically attaches the season bar and side panel to Lychee LFG (LycheeGroup), GroupFinder, PremadeGroupBoard, MeetingStone, and the native Group Finder. Lychee's interface remains loaded on demand.
 
 大秘境结束时会显示整合的胜利/失败结算图，并隐藏暴雪原生结算横幅；暴雪的系统消息和音效仍会播放。分数使用本次结算后的赛季总分，加分优先使用暴雪结算信息中的跑前、跑后总分差；当前排名和本次提升名次由已选区域数据包分别估算跑后、跑前分数。排名前的 `~` 表示估算值；数据不足时隐藏对应数值，不填入测试数字。结算图默认顶部相对屏幕中心偏移 X=-1.11、Y=274.44；保持 10 秒，最后 2 秒淡出，锁定后鼠标可穿透。无需再安装独立的 QFXMythicCeremony。
 
@@ -62,6 +66,8 @@ git push origin 1.3.30
 - QFXMythicRankHUD（中文版）不发布到 CurseForge，工作流只打包国际版。
 
 ## 更新日志 / Changelog
+
+- **1.7.0** — 新增荔枝组队（LycheeGroup）窗口吸附：顶部赛季条和左侧信息板随主窗口移动、显示和关闭；支持界面按需加载及首次延迟开窗，保留战斗后的延迟应用与多个组队窗口之间的自动切换。
 
 - **1.6.10** — 适配 WoW 12.1.5 聊天发送条件；同步国服当前共用源码及媒体，修复切换设置标签时重复保存结算图位置；国服设置支持管理中心托管，国际版继续使用自身设置；保留两版独立存档。
 

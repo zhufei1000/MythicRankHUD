@@ -692,6 +692,109 @@ do
     GroupFinder = nil
 end
 
+-- Lychee's UI module and its first unnamed window can both appear after the
+-- retry window. Its Show entry point must attach immediately without polling.
+do
+    local queue = {}
+    local syncAfter = C_Timer.After
+    C_Timer.After = function(_, callback) queue[#queue + 1] = callback end
+    local function pump()
+        local callbacks = queue
+        queue = {}
+        for _, callback in ipairs(callbacks) do callback() end
+    end
+
+    for name in pairs(enabledAddons) do enabledAddons[name] = false end
+    PVEFrame.shown = false
+    enabledAddons.LycheeGroup = true
+    LycheeGroup = {}
+    eventFrame.scripts.OnEvent(eventFrame, "ADDON_LOADED", "LycheeGroup")
+    for _ = 1, 31 do pump() end
+    assert(integration.attachAttempts == 30, "Lychee attach watcher did not expire")
+    assert(#queue == 0, "Lychee left an idle polling timer behind")
+    assert(not integration.seasonBar:IsShown(), "Lychee HUD shown before its UI loaded")
+
+    LycheeGroup.UI = {
+        Show = function(self)
+            if not self.frame then
+                self.frame = NewObject(false)
+                self.frame.width = 600
+                self.frame.frameStrata = "HIGH"
+                self.frame.frameLevel = 20
+            end
+            local wasShown = self.frame:IsShown()
+            self.frame.shown = true
+            if not wasShown and self.frame.scripts.OnShow then
+                self.frame.scripts.OnShow(self.frame)
+            end
+        end,
+    }
+    eventFrame.scripts.OnEvent(eventFrame, "ADDON_LOADED", "LycheeGroup_UI")
+    for _ = 1, 31 do pump() end
+    assert(integration.lycheeShowHookInstalled == true, "Lychee UI Show hook was not installed")
+    assert(LycheeGroup.UI.frame == nil, "HUD eagerly created Lychee's window")
+    assert(#queue == 0, "preloaded Lychee UI left an idle polling timer behind")
+    local hookedShow = LycheeGroup.UI.Show
+    eventFrame.scripts.OnEvent(eventFrame, "ADDON_LOADED", "LycheeGroup_UI")
+    assert(LycheeGroup.UI.Show == hookedShow, "Lychee Show was hooked more than once")
+    for _ = 1, 31 do pump() end
+
+    enabledAddons.MeetingStone = true
+    MeetingStoneMainPanel.shown = true
+    MeetingStoneMainPanel.scripts.OnShow(MeetingStoneMainPanel)
+    LycheeGroup.UI:Show()
+    local host = LycheeGroup.UI.frame
+    assert(integration.mainPanel == host, "first Lychee open did not take the HUD from MeetingStone")
+    assert(integration.hostKey == "lycheeGroup", "Lychee adapter key is incorrect")
+    assert(integration.seasonBar:IsShown() and integration.sidePanel:IsShown(), "Lychee HUD is hidden")
+    assert(integration.seasonBar.points[1][2] == host, "season bar is not anchored to Lychee")
+    assert(integration.sidePanel.points[1][2] == host, "side panel is not anchored to Lychee")
+    assert(integration.seasonBar.width == 600, "season bar did not use Lychee's width")
+    assert(integration.seasonBar.frameStrata == "HIGH", "season bar did not use Lychee's strata")
+    assert(integration.sidePanel.frameLevel == 25, "side panel did not use Lychee's frame level")
+    assert(#queue == 0, "Lychee first open required an extra timer")
+
+    host.width = 640
+    host.scripts.OnSizeChanged(host)
+    pump()
+    assert(integration.seasonBar.width == 640, "season bar did not follow Lychee resizing")
+
+    -- Opening an existing Lychee window switches back even without OnShow.
+    MeetingStoneMainPanel.scripts.OnShow(MeetingStoneMainPanel)
+    LycheeGroup.UI:Show()
+    assert(integration.mainPanel == host, "visible Lychee window did not regain the HUD")
+
+    host.shown = false
+    host.scripts.OnHide(host)
+    pump()
+    assert(integration.mainPanel == MeetingStoneMainPanel, "closing Lychee did not restore the other board")
+    MeetingStoneMainPanel.shown = false
+    MeetingStoneMainPanel.scripts.OnHide(MeetingStoneMainPanel)
+    pump()
+    assert(not integration.seasonBar:IsShown(), "HUD stayed visible after every board closed")
+
+    -- The shared combat deferral must also cover a newly opened Lychee host.
+    local inCombat = true
+    InCombatLockdown = function() return inCombat end
+    LycheeGroup.UI:Show()
+    assert(integration.mainPanel == host, "Lychee host was not selected in combat")
+    assert(not integration.seasonBar:IsShown(), "Lychee performed a protected show during combat")
+    inCombat = false
+    eventFrame.scripts.OnEvent(eventFrame, "PLAYER_REGEN_ENABLED")
+    pump()
+    assert(integration.seasonBar:IsShown(), "Lychee did not apply its deferred show after combat")
+    host.shown = false
+    host.scripts.OnHide(host)
+    pump()
+    assert(not integration.sidePanel:IsShown(), "Lychee side panel stayed visible after closing")
+
+    C_Timer.After = syncAfter
+    InCombatLockdown = nil
+    enabledAddons.LycheeGroup = false
+    enabledAddons.MeetingStone = false
+    LycheeGroup = nil
+end
+
 -- Regression: the native group finder must stay a supported host even while a
 -- custom group addon is installed. Opening PVEFrame by any path has to move
 -- the HUD onto it, and closing it hands the HUD back to the open custom

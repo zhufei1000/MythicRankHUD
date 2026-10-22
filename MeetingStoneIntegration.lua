@@ -242,6 +242,12 @@ local function GetGroupFinderMainFrame()
         or (type(addon) == "table" and addon.MainFrame and addon.MainFrame.frame)
 end
 
+local function GetLycheeGroupMainFrame()
+    local addon = _G.LycheeGroup
+    local ui = type(addon) == "table" and addon.UI
+    return type(ui) == "table" and ui.frame or nil
+end
+
 local function GetPremadeGroupBoardMainFrame()
     local addon = _G.PremadeGroupBoard
     return _G.PremadeGroupBoardFrame
@@ -283,6 +289,8 @@ local DATA_PACK_ADDONS = {
 local CLIENT_REGION_KEYS = { "us", "kr", "eu", "tw", "cn" }
 
 local SUPPORTED_LOAD_EVENTS = {
+    LycheeGroup = true,
+    LycheeGroup_UI = true,
     GroupFinder = true,
     -- GroupFinder 3.x lazy-loads its workspace component and only then builds
     -- GroupFinderAddonFrame, so this load event is what restarts the attach
@@ -380,6 +388,7 @@ local function GetInternationalDungeonInfo(mapID)
 end
 
 local HOST_ADAPTERS = {
+    { key = "lycheeGroup", addonNames = { "LycheeGroup" }, resolve = GetLycheeGroupMainFrame },
     { key = "groupFinder", addonNames = { "GroupFinder" }, resolve = GetGroupFinderMainFrame },
     { key = "premadeGroupBoard", addonNames = { "PremadeGroupBoard" }, resolve = GetPremadeGroupBoardMainFrame },
     {
@@ -1563,6 +1572,26 @@ local ATTACH_MAX_ATTEMPTS = 30
 
 local TryAttach
 
+-- LycheeGroup_UI is load-on-demand and UI:Show builds an unnamed frame on
+-- first open. Observe that entry point even after the attach retries expire.
+local function InstallLycheeGroupShowHook()
+    if integration.lycheeShowHookInstalled then return end
+    local addon = _G.LycheeGroup
+    local ui = type(addon) == "table" and addon.UI
+    if type(ui) ~= "table" or type(hooksecurefunc) ~= "function" then return end
+    if type(rawget(ui, "Show")) ~= "function" then return end
+    local ok = pcall(hooksecurefunc, ui, "Show", function()
+        local host = GetLycheeGroupMainFrame()
+        if not host or host == integration.mainPanel then return end
+        if host.IsShown and not host:IsShown() then return end
+        HookAvailableHosts()
+        SetActiveHost("lycheeGroup", host)
+    end)
+    if ok then
+        integration.lycheeShowHookInstalled = true
+    end
+end
+
 -- GroupFinder 3.x builds its main window lazily: GroupFinderAddonFrame only
 -- exists after the player first opens the board, and the workspace component
 -- may already be loaded by then. The secure post-hook on the workspace
@@ -1570,6 +1599,7 @@ local TryAttach
 -- ADDON_LOADED retry window; a failed install (frame not created yet, method
 -- renamed by a future GroupFinder update) is retried from the load events.
 local function InstallHostShowHook()
+    InstallLycheeGroupShowHook()
     if integration.hostShowHookInstalled then return end
     local addon = _G.GroupFinder
     local mainFrame = type(addon) == "table" and addon.MainFrame
