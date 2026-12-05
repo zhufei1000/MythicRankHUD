@@ -1,8 +1,8 @@
-## Interface: 120000, 120001, 120005, 120007, 120100, 120105
+## Interface: 120000, 120001, 120005, 120007, 120100, 120105, 120107
 ## Title: MythicRankHUD
 ## Notes: Shows regional Mythic+ rank data and integrates season/weekly information with group finder UIs.
 ## Author: QFX
-## Version: 1.7.0
+## Version: 1.7.1
 ## X-Curse-Project-ID: 1616156
 ## IconTexture: Interface\Icons\Achievement_ChallengeMode_Gold
 ## OptionalDeps: LycheeGroup, GroupFinder, PremadeGroupBoard, MeetingStone_Happy, MeetingStoneHappy, MeetingStoneEX, MeetingStone, QFXMythicRankData_US, QFXMythicRankData_EU, QFXMythicRankData_KR, QFXMythicRankData_TW, QFXMythicRankData_CN, EllesmereUI

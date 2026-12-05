@@ -1,4 +1,4 @@
-## Interface: 120000, 120001, 120005, 120007, 120100, 120105
+## Interface: 120000, 120001, 120005, 120007, 120100, 120105, 120107
 ## Title: QFX Mythic Rank HUD
 ## Title-zhCN: QFX 大秘境排名 HUD
 ## Title-zhTW: QFX 傳奇鑰石排名 HUD
@@ -6,7 +6,7 @@
 ## Notes-zhCN: 显示国服大秘境预计排名、超越比例、每日分数与排名提升。
 ## Notes-zhTW: 顯示中國區傳奇鑰石預估排名、超越比例、每日分數與排名提升。
 ## Author: QFX
-## Version: 1.7.0
+## Version: 1.7.1
 ## IconTexture: Interface\Icons\Achievement_ChallengeMode_Gold
 ## OptionalDeps: LycheeGroup, GroupFinder, PremadeGroupBoard, MeetingStone_Happy, MeetingStoneHappy, MeetingStoneEX, MeetingStone, QFXMythicRankData_CN, QFXMythicRankData_US, QFXMythicRankData_EU, QFXMythicRankData_KR, QFXMythicRankData_TW, EllesmereUI, QFXAddonManager
 ## SavedVariables: QFXMythicRankHUDDB

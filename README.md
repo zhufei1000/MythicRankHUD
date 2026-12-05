@@ -13,7 +13,7 @@ World of Warcraft (Midnight) Mythic+ rank HUD. Estimates regional M+ rank and pr
 | 仓库根目录（`MythicRankHUD.toc`） | 国际版（英文界面） | `/myrank` |
 | `releases/QFXMythicRankHUD/`（叠加层） | 中文版（zhCN / zhTW / enUS 本地化） | `/qfxrank` |
 
-当前版本 / Current version: **1.7.0**。
+当前版本 / Current version: **1.7.1**。
 
 ## 安装 / Install
 
@@ -67,6 +67,7 @@ git push origin 1.3.30
 
 ## 更新日志 / Changelog
 
+- **1.7.1** — 适配 WoW 12.1.7。组队面板使用 HUD 自己的窗口层级，避免宿主窗口返回秘密值时中断定位。
 - **1.7.0** — 新增荔枝组队（LycheeGroup）窗口吸附：顶部赛季条和左侧信息板随主窗口移动、显示和关闭；支持界面按需加载及首次延迟开窗，保留战斗后的延迟应用与多个组队窗口之间的自动切换。
 
 - **1.6.10** — 适配 WoW 12.1.5 聊天发送条件；同步国服当前共用源码及媒体，修复切换设置标签时重复保存结算图位置；国服设置支持管理中心托管，国际版继续使用自身设置；保留两版独立存档。

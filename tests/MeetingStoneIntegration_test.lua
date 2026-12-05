@@ -8,9 +8,9 @@ function objectMethods:SetWidth(width) self.width = width end
 function objectMethods:SetHeight(height) self.height = height end
 function objectMethods:SetFont(font, size, flags) self.font, self.fontSize, self.fontFlags = font, size, flags end
 function objectMethods:SetFrameStrata(strata) self.frameStrata = strata end
-function objectMethods:GetFrameStrata() return self.frameStrata end
+function objectMethods:GetFrameStrata() error("host frame strata must not be read") end
 function objectMethods:SetFrameLevel(level) self.frameLevel = level end
-function objectMethods:GetFrameLevel() return self.frameLevel end
+function objectMethods:GetFrameLevel() error("host frame level must not be read") end
 function objectMethods:SetToplevel(enabled) self.topLevel = enabled and true or false end
 function objectMethods:EnableMouse(enabled) self.mouseEnabled = enabled ~= false end
 function objectMethods:GetWidth() return self.width or 922 end
@@ -298,10 +298,8 @@ eventFrame.scripts.OnEvent(eventFrame, "ADDON_LOADED", addonName)
 local integration = assert(namespace.MeetingStoneIntegration)
 assert(integration.mainPanel == MeetingStoneMainPanel, "MeetingStone main panel was not attached")
 assert(integration.seasonBar and integration.seasonBar:IsShown(), "season bar is not visible")
-assert(integration.seasonBar.frameStrata == MeetingStoneMainPanel.frameStrata,
-    "teleport bar did not follow the host frame strata")
-assert(integration.seasonBar.frameLevel == MeetingStoneMainPanel.frameLevel + 5,
-    "teleport bar did not follow the host frame level")
+assert(integration.seasonBar.frameStrata == "MEDIUM" and integration.seasonBar.frameLevel == 20,
+    "teleport bar did not use the default HUD frame layer")
 assert(integration.seasonBar.topLevel == true and integration.seasonBar.mouseEnabled == true,
     "teleport bar is not configured to move to the front on mouse interaction")
 assert(integration.cards[1].topLevel == true,
@@ -750,8 +748,8 @@ do
     assert(integration.seasonBar.points[1][2] == host, "season bar is not anchored to Lychee")
     assert(integration.sidePanel.points[1][2] == host, "side panel is not anchored to Lychee")
     assert(integration.seasonBar.width == 600, "season bar did not use Lychee's width")
-    assert(integration.seasonBar.frameStrata == "HIGH", "season bar did not use Lychee's strata")
-    assert(integration.sidePanel.frameLevel == 25, "side panel did not use Lychee's frame level")
+    assert(integration.seasonBar.frameStrata == "HIGH", "season bar did not use the HUD strata for Lychee")
+    assert(integration.sidePanel.frameLevel == 25, "side panel did not use the HUD frame level for Lychee")
     assert(#queue == 0, "Lychee first open required an extra timer")
 
     host.width = 640
@@ -768,6 +766,8 @@ do
     host.scripts.OnHide(host)
     pump()
     assert(integration.mainPanel == MeetingStoneMainPanel, "closing Lychee did not restore the other board")
+    assert(integration.seasonBar.frameStrata == "MEDIUM" and integration.sidePanel.frameLevel == 20,
+        "switching away from Lychee did not restore the default HUD frame layer")
     MeetingStoneMainPanel.shown = false
     MeetingStoneMainPanel.scripts.OnHide(MeetingStoneMainPanel)
     pump()

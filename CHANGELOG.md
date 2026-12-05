@@ -1,5 +1,10 @@
 # MythicRankHUD
 
+## 1.7.1
+
+- Add support for WoW Retail 12.1.7.
+- Use HUD-owned frame layers for group finder overlays so restricted host frame strata and levels cannot interrupt positioning.
+
 ## 1.7.0
 
 - Attach the season bar and side panel to Lychee LFG (LycheeGroup), following its window position, size, and visibility.

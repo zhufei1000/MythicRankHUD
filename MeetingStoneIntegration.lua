@@ -1373,24 +1373,26 @@ local function PositionIntegration()
     local mainPanel = integration.mainPanel
     if not mainPanel then return end
     local seasonBar = CreateSeasonBar()
-    local strata = mainPanel.GetFrameStrata and mainPanel:GetFrameStrata()
-    local level = mainPanel.GetFrameLevel and mainPanel:GetFrameLevel()
-    if type(strata) == "string" then seasonBar:SetFrameStrata(strata) end
-    if type(level) == "number" then seasonBar:SetFrameLevel(level + 5) end
+    -- Frame strata and levels can be secret on the host. Use HUD-owned layers.
+    local isLychee = integration.hostKey == "lycheeGroup"
+    local strata = isLychee and "HIGH" or "MEDIUM"
+    local level = isLychee and 25 or 20
+    seasonBar:SetFrameStrata(strata)
+    seasonBar:SetFrameLevel(level)
     seasonBar:ClearAllPoints()
     seasonBar:SetPoint("BOTTOM", mainPanel, "TOP", 0, 3)
     local hostWidth = mainPanel.GetWidth and SafeNumber(mainPanel:GetWidth()) or nil
     seasonBar:SetWidth(math.max(320, math.min(680, hostWidth or 680)))
 
     local sidePanel = CreateSidePanel()
-    if type(strata) == "string" then sidePanel:SetFrameStrata(strata) end
-    if type(level) == "number" then sidePanel:SetFrameLevel(level + 5) end
+    sidePanel:SetFrameStrata(strata)
+    sidePanel:SetFrameLevel(level)
     sidePanel:ClearAllPoints()
     sidePanel:SetPoint("TOPRIGHT", mainPanel, "TOPLEFT", -3, 0)
 
     local updateNotice = CreateUpdateNotice()
-    if type(strata) == "string" then updateNotice:SetFrameStrata(strata) end
-    if type(level) == "number" then updateNotice:SetFrameLevel(level + 5) end
+    updateNotice:SetFrameStrata(strata)
+    updateNotice:SetFrameLevel(level)
     updateNotice:ClearAllPoints()
     updateNotice:SetPoint("BOTTOMLEFT", sidePanel, "TOPLEFT", 0, 3)
     updateNotice:SetWidth(sidePanel:GetWidth())
