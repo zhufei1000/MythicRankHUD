@@ -39,7 +39,8 @@ end
 local function PrintDebugInfo()    print(L.ADDON_TITLE)
     print("Addon name: " .. tostring(ADDON_NAME))
     print("TOC version: " .. tostring(GetAddOnVersion()))
-    print("Client locale: " .. tostring(type(GetLocale) == "function" and GetLocale() or "Unknown"))
+    print("Addon UI locale: " .. tostring(ns.UILocale or "Unknown"))
+    print("Connected region: " .. tostring(ns.GetClientRegion and ns.GetClientRegion() or "Unknown"))
     print("Selected region: " .. tostring(ns.GetSelectedRegionLabel() or "None"))
     print("Score label: " .. tostring(L.SCORE))
     print("Dungeon label: " .. tostring(L.DETAIL_COLUMN_NAME))
@@ -617,7 +618,9 @@ local function CreateSettingsPanel()
     hintText:SetWidth(math.max(480, width - 40))
     hintText:SetJustifyH("LEFT")
     hintText:SetText(L.SETTINGS_TEXT_HINT)
-    rowY = rowY - 96
+    -- English wraps the placeholder list to more lines than Chinese; reserve
+    -- enough height so the reset button never overlaps the last line.
+    rowY = rowY - 112
 
     local resetTextsButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     resetTextsButton:SetSize(160, 24)
@@ -635,7 +638,6 @@ local function CreateSettingsPanel()
     end
 
     panel:SetScript("OnShow", function()
-        if ns.TryOpenManager and ns.TryOpenManager() then panel:Hide(); return end
         BuildSettingsControls()
         RefreshControls()
     end)
@@ -679,8 +681,7 @@ SlashCmdList.QFXMYTHICRANKHUDGLOBAL = function(message)
     end
 end
 
--- The regional build shipped as /qfxrank before both variants shared one code
--- base; keep the alias working there (and harmlessly elsewhere).
+-- Keep the original /qfxrank command for returning players.
 SLASH_QFXMYTHICRANKHUD1 = "/qfxrank"
 SlashCmdList.QFXMYTHICRANKHUD = SlashCmdList.QFXMYTHICRANKHUDGLOBAL
 

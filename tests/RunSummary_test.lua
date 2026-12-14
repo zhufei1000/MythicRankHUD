@@ -189,28 +189,36 @@ eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_COMPLETED")
 assert(banner.shown and banner.OnShow == nil, "Blizzard completion banner was modified")
 DrainTimers()
 assert(#chatMessages == 3, "expected two teammate lines and one ad")
-assert(chatMessages[1].message == "同名: 3010 +10 | 169900 +100 | top 10% in 190 pts", "first teammate result mismatch")
-assert(chatMessages[2].message == "同名: 3220 +20 | 167800 +200 | top 1% in 280 pts", "second teammate result mismatch")
+assert(chatMessages[1].message == "同名: 3010 +10 | 169,900 +100 | top 10% in 190 pts", "first teammate result mismatch")
+assert(chatMessages[2].message == "同名: 3220 +20 | 167,800 +200 | top 1% in 280 pts", "second teammate result mismatch")
 assert(chatMessages[3].message == "[MythicRankHUD-9.7]", "advertisement must be last")
 assert(chatMessages[1].channel == "PARTY", "teammate summary used the wrong channel")
 eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_COMPLETED")
 DrainTimers()
 assert(#chatMessages == 3, "completion without start announced twice")
 local converter = namespace.RunSummary.FormatDataVersionLocal
-assert(converter("202609062044", "cn") == "09-07 04:44")
-assert(converter("202609070404", "kr") == "09-07 13:04")
-assert(converter("202609070404", "us") == "09-06 23:04")
-assert(converter("202609070404", "eu") == "09-07 05:04")
-assert(converter("202612312359", "cn") == "01-01 07:59")
+assert(converter("202609062044", "cn") == "2026-09-07 04:44")
+assert(converter("202609070404", "kr") == "2026-09-07 13:04")
+assert(converter("202609070404", "us") == "2026-09-06 23:04")
+assert(converter("202609070404", "eu") == "2026-09-07 05:04")
+assert(converter("202612312359", "cn") == "2027-01-01 07:59")
 assert(converter("bad", "cn") == nil)
 
 -- A missing post-run score is not guessed.
+namespace.AdText = {
+    RUN_REGION_LABEL_CN = "国服",
+    PACK_DATE_SEPARATOR = "-",
+    DATA_TIME_FORMAT = "%d年%d月%d日 %02d:%02d",
+}
+templateOverrides.RUN_GAIN_LINE_AD = "{region} {date} {updateTime}"
 runScores.party2 = nil
 eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_START")
 eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_COMPLETED")
 DrainTimers()
 assert(chatMessages[5].message == "同名: -- +-- | -- +-- | ", "missing score was fabricated: " .. tostring(chatMessages[5].message))
 assert(#chatMessages == 6, "missing score should still get one teammate line")
+assert(chatMessages[6].message == "国服 9-7 2026年9月7日 12:04", "custom ad lost its region-localized placeholders")
+templateOverrides.RUN_GAIN_LINE_AD = nil
 announcementEnabled = false
 eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_START")
 eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_COMPLETED")
@@ -218,6 +226,25 @@ DrainTimers()
 assert(#chatMessages == 6, "disabled announcement still sent chat")
 announcementEnabled = true
 runScores.party2 = 3010
+
+-- The client is Chinese and the selected ranking data is CN on a US realm.
+_G.GetLocale = function() return "zhCN" end
+_G.GetCurrentRegion = function() return 1 end
+local locales = { Util = utilNamespace.Util }
+assert(loadfile("Region.lua"))(addonName, locales)
+assert(loadfile("Locale.lua"))(addonName, locales)
+assert(loadfile("LocaleCN.lua"))(addonName, locales)
+assert(locales.L.SCORE == "大秘境分数")
+namespace.L.RUN_MEMBER_LINE = locales.L.RUN_MEMBER_LINE
+namespace.L.RUN_GAIN_LINE_AD = locales.L.RUN_GAIN_LINE_AD
+namespace.AdText = locales.AdText
+eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_START")
+eventFrame.scripts.OnEvent(eventFrame, "CHALLENGE_MODE_COMPLETED")
+DrainTimers()
+assert(chatMessages[7].message:find("当前", 1, true), "the result line should stay Chinese")
+assert(chatMessages[9].message == "[MythicRankHUD] M+ rank, cutoffs & next targets - CurseForge",
+    "the US ad locale must come from the connected realm")
+
 -- The party-join welcome cases count from the summary messages above, so both
 -- their totals and their indices are relative to this baseline.
 local welcomeBase = #chatMessages

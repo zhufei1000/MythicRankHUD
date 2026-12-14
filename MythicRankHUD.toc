@@ -1,19 +1,24 @@
 ## Interface: 120000, 120001, 120005, 120007, 120100, 120105, 120107
 ## Title: MythicRankHUD
+## Title-zhCN: QFX 大秘境排名 HUD
+## Title-zhTW: QFX 傳奇鑰石排名 HUD
 ## Notes: Shows regional Mythic+ rank data and integrates season/weekly information with group finder UIs.
+## Notes-zhCN: 显示大秘境区域排名，并在组队查找器显示赛季与周常信息。
+## Notes-zhTW: 顯示傳奇鑰石區域排名，並在隊伍搜尋器顯示賽季與每週資訊。
 ## Author: QFX
-## Version: 1.7.1
+## Version: 1.8.0
 ## X-Curse-Project-ID: 1616156
 ## IconTexture: Interface\Icons\Achievement_ChallengeMode_Gold
-## OptionalDeps: LycheeGroup, GroupFinder, PremadeGroupBoard, MeetingStone_Happy, MeetingStoneHappy, MeetingStoneEX, MeetingStone, QFXMythicRankData_US, QFXMythicRankData_EU, QFXMythicRankData_KR, QFXMythicRankData_TW, QFXMythicRankData_CN, EllesmereUI
+## OptionalDeps: LycheeGroup, GroupFinder, PremadeGroupBoard, MeetingStone_Happy, MeetingStoneHappy, MeetingStoneEX, MeetingStone, QFXMythicRankData_US, QFXMythicRankData_EU, QFXMythicRankData_KR, QFXMythicRankData_TW, QFXMythicRankData_CN, EllesmereUI, QFXAddonManager
 ## SavedVariables: QFXMythicRankHUDGlobalDB
 ## SavedVariablesPerCharacter: QFXMythicRankHUDGlobalCharDB
 
 Util.lua
+Region.lua
 Locale.lua
+LocaleCN.lua
 EUI.lua
 EUINative.lua
-Region.lua
 RankTarget.lua
 Core.lua
 Announcer.lua

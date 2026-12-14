@@ -173,7 +173,9 @@ local namespace = {
 }
 
 local modulePath = arg and arg[1] or "Settings.lua"
-assert(loadfile(modulePath))("QFXMythicRankHUD", namespace)
+assert(loadfile(modulePath))("MythicRankHUD", namespace)
+assert(loadfile("ManagerBridge.lua"))("MythicRankHUD", namespace)
+assert(QFXMythicRankHUDManagerAPI.OpenNativeSettings == namespace.OpenSettings)
 
 namespace.InitializeSettings()
 assert(_G.createdPanel, "the settings panel was not registered")

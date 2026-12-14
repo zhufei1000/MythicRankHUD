@@ -4,22 +4,19 @@
 
 World of Warcraft (Midnight) Mythic+ rank HUD. Estimates regional M+ rank and progress from published percentile data packs, and integrates season/weekly info plus a season currency bar into supported Group Finder windows.
 
-## 两个变体 / Two Variants
+## 统一版 / Unified release
 
-两个变体共用同一套 Lua 源码，只有 TOC 与本地化文件不同；`tools/build_release.ps1` 会一次打出两个发布包到 `releases/`。
+当前版本 / Current version: **1.8.0**。
 
-| 位置 | 说明 | 命令 |
-| --- | --- | --- |
-| 仓库根目录（`MythicRankHUD.toc`） | 国际版（英文界面） | `/myrank` |
-| `releases/QFXMythicRankHUD/`（叠加层） | 中文版（zhCN / zhTW / enUS 本地化） | `/qfxrank` |
+插件界面跟随游戏文字语言，支持简体中文、繁體中文和英语。默认结算广告跟随登录大区：国服用简体中文，台服用繁體中文，其他大区用英语。比如在美服使用中文客户端，插件仍显示中文，默认广告发英文。自定义广告模板继续优先使用。
 
-当前版本 / Current version: **1.7.1**。
+The addon UI follows the game's text language. Default run-summary ads use Simplified Chinese on CN, Traditional Chinese on TW, and English in other regions. Custom ad templates take priority.
 
 ## 安装 / Install
 
-把发布包里的 `MythicRankHUD`（国际版）或 `QFXMythicRankHUD`（中文版）目录复制到 `Interface\AddOns\` 下，重启游戏或 `/reload`。
+将 ZIP 中的 `MythicRankHUD` 目录解压到 `Interface\AddOns\`，重启游戏。首次从国服专用版升级时，请禁用或移出旧目录 `QFXMythicRankHUD`，避免重复显示和播报。两个目录的存档独立，旧版设置需在统一版重新配置。输入 `/myrank` 或 `/qfxrank` 打开设置。
 
-Copy the `MythicRankHUD` or `QFXMythicRankHUD` folder into `Interface\AddOns\`, then restart the client or `/reload`.
+Extract `MythicRankHUD` into `Interface\AddOns\` and restart WoW. Disable the legacy `QFXMythicRankHUD` addon to avoid duplicate panels and announcements. Its settings are stored separately. Open settings with `/myrank` or `/qfxrank`.
 
 数据包（可选，用于排名估算）：`QFXMythicRankData_CN / _US / _EU / _KR / _TW`。
 
@@ -42,10 +39,10 @@ for t in tests/*_test.lua; do lua5.3 "$t"; done
 ## 打包 / Packaging
 
 ```powershell
-.\tools\build_release.ps1   # 生成 releases/MythicRankHUD_<版本>.zip 与 releases/QFXMythicRankHUD_<版本>.zip
+.\tools\build_release.ps1   # 生成 releases/MythicRankHUD_<版本>.zip
 ```
 
-## 自动发布 / Automated Release（国际版 → CurseForge）
+## 自动发布 / Automated Release（GitHub 和 CurseForge）
 
 推版本号 tag（不带 `v` 前缀）即触发 [release.yml](.github/workflows/release.yml)：跑测试 → BigWigs packager 打包仓库根目录（`.pkgmeta`）→ 上传 CurseForge（项目 ID `1616156`，已写入 TOC）并附到 GitHub Release。
 
@@ -62,11 +59,11 @@ git push origin 1.3.30
 说明 / Notes：
 
 - CurseForge 的文件版本号取自 tag 名，所以 tag 必须与 TOC 的 `## Version` 一致且不带 `v` 前缀。
-- 未配置 `CF_API_KEY` 时，workflow 仍会跑测试并发布 GitHub Release，只是跳过 CurseForge 上传。
-- QFXMythicRankHUD（中文版）不发布到 CurseForge，工作流只打包国际版。
+- GitHub、CurseForge、网易 DD 与新手盒子使用相同的 MythicRankHUD 目录和版本。
 
 ## 更新日志 / Changelog
 
+- **1.8.0** — 统一简体中文、繁體中文和英文版本。界面跟随游戏文字，默认结算广告跟随登录大区。
 - **1.7.1** — 适配 WoW 12.1.7。组队面板使用 HUD 自己的窗口层级，避免宿主窗口返回秘密值时中断定位。
 - **1.7.0** — 新增荔枝组队（LycheeGroup）窗口吸附：顶部赛季条和左侧信息板随主窗口移动、显示和关闭；支持界面按需加载及首次延迟开窗，保留战斗后的延迟应用与多个组队窗口之间的自动切换。
 

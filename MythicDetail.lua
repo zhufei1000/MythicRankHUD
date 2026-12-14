@@ -5,8 +5,8 @@ local Resources = ns.MythicDetailResources
 local Util = ns.Util
 local RankTarget = ns.RankTarget
 
-local IS_CN_BUILD = ADDON_NAME == "QFXMythicRankHUD"
-local CLIENT_LOCALE = type(GetLocale) == "function" and GetLocale() or nil
+local UI_LOCALE = ns.UILocale or (type(GetLocale) == "function" and GetLocale())
+local USE_CLIENT_MAP_NAMES = UI_LOCALE == "zhCN" or UI_LOCALE == "zhTW"
 
 local detailFrame
 local detailRefreshQueued = false
@@ -60,11 +60,18 @@ local COLUMNS = {
     weeklyOvertime = { x = 624, width = 56 },
 }
 
+local function FormatThousands(value)
+    local digits = tostring(math.floor(math.abs(value) + 0.5))
+    local grouped = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    grouped = grouped:gsub("^,", "")
+    return (value < 0 and "-" or "") .. grouped
+end
+
 local function FormatInteger(value)
     if type(value) ~= "number" then
         return "-"
     end
-    return tostring(math.floor(value + 0.5))
+    return FormatThousands(value)
 end
 
 local function FormatScore(value, decimals)
@@ -88,16 +95,17 @@ local function FormatCompactRank(value)
     if type(value) ~= "number" then
         return "-"
     end
-    if CLIENT_LOCALE == "zhCN" or CLIENT_LOCALE == "zhTW" then
+    if UI_LOCALE == "zhCN" or UI_LOCALE == "zhTW" then
         if value >= 10000 then
-            return string.format("%.1f万", value / 10000)
+            local unit = UI_LOCALE == "zhTW" and "萬" or "万"
+            return string.format("%.1f" .. unit, value / 10000)
         end
         return FormatInteger(value)
     end
     if value >= 1000000 then
         return string.format("%.2fM", value / 1000000)
     elseif value >= 1000 then
-        return FormatInteger(value)
+        return string.format("%.1fK", value / 1000)
     end
     return FormatInteger(value)
 end
@@ -106,25 +114,19 @@ local function FormatResourceQuantity(value)
     if type(value) ~= "number" then
         return "-"
     end
-    if CLIENT_LOCALE == "zhCN" then
+    if UI_LOCALE == "zhCN" then
         if value >= 10000 then
             return string.format("%.1f万", value / 10000)
         end
         return FormatInteger(value)
     end
-    if CLIENT_LOCALE == "zhTW" then
+    if UI_LOCALE == "zhTW" then
         if value >= 10000 then
             return string.format("%.1f萬", value / 10000)
         end
         return FormatInteger(value)
     end
-    if value >= 1000000 then
-        return string.format("%.2fM", value / 1000000)
-    elseif value >= 1000 then
-        local digits = tostring(math.floor(value + 0.5))
-        local grouped = digits:reverse():gsub("(%d%d%d)", "%1."):reverse()
-        return (grouped:gsub("^%.", ""))
-    end
+    -- Crest quantities stay exact; only the separator changes for English.
     return FormatInteger(value)
 end
 
@@ -558,8 +560,7 @@ local function RefreshDungeonTable()
             row.icon:Hide()
         end
         local englishName, englishShortName = Data.GetEnglishDungeonInfo(mapInfo.mapID)
-        if IS_CN_BUILD then
-            -- The regional build shows the client's localized dungeon names.
+        if USE_CLIENT_MAP_NAMES then
             englishName, englishShortName = nil, nil
         end
         row.fullDungeonName = englishName or mapInfo.name or ("Dungeon " .. tostring(mapInfo.mapID))
@@ -696,7 +697,7 @@ local function RefreshKeystoneUI()
     local value = detailFrame.sideUI.keyValue
     if keystone and keystone.level then
         local englishName, englishShortName = Data.GetEnglishDungeonInfo(keystone.mapID)
-        if IS_CN_BUILD then
+        if USE_CLIENT_MAP_NAMES then
             englishName, englishShortName = nil, nil
         end
         local displayName = englishName or englishShortName or keystone.name

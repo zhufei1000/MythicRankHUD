@@ -13,52 +13,73 @@ local integration = {
 }
 ns.MeetingStoneIntegration = integration
 
--- The regional build is generated from these same sources; only the addon
--- folder name and the TOC locale strings differ, so the runtime detects the
--- variant and keeps the localized board texts next to the code that uses them.
-local IS_CN_BUILD = ADDON_NAME == "QFXMythicRankHUD"
-local IS_ZH_CN = IS_CN_BUILD and type(GetLocale) == "function" and GetLocale() == "zhCN"
-local TEXT = IS_ZH_CN and {
-    combinedTitle = "国服大秘境信息",
-    score = "大秘境分数",
-    weeklyVault = "周常宝库进度",
-    weeklyDetails = "本周大米详情",
-    weeklyDetailsStats = "%s（共%d，限|cff00ff00%d|r，超|cffff4444%d|r）",
-    noScore = "暂无分数",
-    clickDetails = "点击打开大秘境详情",
-    clickTeleport = "点击传送到该副本",
-    teleportLocked = "尚未解锁该副本传送",
-    teleportCombat = "战斗中无法更改传送链接",
-    clickVault = "点击打开周常宝库",
-    rightClickSettings = "右键打开插件设置",
-    dataPackMissing = "缺少国服排名数据库",
-    dataPackInstall = "请安装并启用：%s",
-    dataPackPurpose = "分数、排名与分数线由该插件提供",
-    updateNoticeTitle = "数据库说明",
-    updateNoticeBody = "数据库插件每天按各区当地时间早上 06:18 开始更新，完成后发布，请在 CurseForge 上及时更新数据库插件",
-} or {
-    combinedTitle = "Mythic+ Info",
-    score = "Mythic+ Score",
-    weeklyVault = "Great Vault Progress",
-    weeklyDetails = "Weekly Mythic+ Details",
-    weeklyDetailsStats = "%s (Total %d, Timed |cff00ff00%d|r, OT |cffff4444%d|r)",
-    noScore = "No score",
-    clickDetails = "Click to open Mythic+ details",
-    clickTeleport = "Click to teleport to this dungeon",
-    teleportLocked = "Dungeon teleport not unlocked",
-    teleportCombat = "Teleport link cannot update in combat",
-    clickVault = "Click to open the Great Vault",
-    rightClickSettings = "Right-click to open settings",
-    dataPackMissing = "Regional ranking database missing",
-    dataPackInstall = "Install and enable: %s",
-    dataPackPurpose = "This plugin provides scores, ranks, and cutoffs",
-    updateNoticeTitle = "Database Notice",
-    updateNoticeBody = "Database plugins start updating daily at 06:18 local time in each region and are published when ready. Keep the database plugin updated on CurseForge.",
-}
+local UI_LOCALE = ns.UILocale
+local USE_CLIENT_MAP_NAMES = UI_LOCALE == "zhCN" or UI_LOCALE == "zhTW"
+local TEXT
+if UI_LOCALE == "zhCN" then
+    TEXT = {
+        combinedTitle = "大秘境信息",
+        score = "大秘境分数",
+        weeklyVault = "周常宝库进度",
+        weeklyDetails = "本周大秘境",
+        weeklyDetailsStats = "%s（共%d，限时|cff00ff00%d|r，超时|cffff4444%d|r）",
+        noScore = "暂无分数",
+        clickDetails = "点击打开大秘境详情",
+        clickTeleport = "点击传送到该副本",
+        teleportLocked = "尚未解锁该副本传送",
+        teleportCombat = "战斗中无法更改传送链接",
+        clickVault = "点击打开周常宝库",
+        rightClickSettings = "右键打开插件设置",
+        dataPackMissing = "缺少区域排名数据库",
+        dataPackInstall = "请安装并启用：%s",
+        dataPackPurpose = "分数、排名与分数线由该插件提供",
+        updateNoticeTitle = "数据库说明",
+        updateNoticeBody = "数据库插件每天按各区当地时间早上 06:18 开始更新，完成后发布，请在 CurseForge 上及时更新数据库插件",
+    }
+elseif UI_LOCALE == "zhTW" then
+    TEXT = {
+        combinedTitle = "傳奇鑰石資訊",
+        score = "傳奇鑰石分數",
+        weeklyVault = "宏偉寶庫進度",
+        weeklyDetails = "本週鑰石",
+        weeklyDetailsStats = "%s（共%d，限時|cff00ff00%d|r，超時|cffff4444%d|r）",
+        noScore = "暫無分數",
+        clickDetails = "點擊開啟傳奇鑰石詳情",
+        clickTeleport = "點擊傳送到此地城",
+        teleportLocked = "尚未解鎖此地城傳送",
+        teleportCombat = "戰鬥中無法變更傳送連結",
+        clickVault = "點擊開啟宏偉寶庫",
+        rightClickSettings = "按右鍵開啟附加元件設定",
+        dataPackMissing = "缺少區域排名資料庫",
+        dataPackInstall = "請安裝並啟用：%s",
+        dataPackPurpose = "分數、排名與分數線由此附加元件提供",
+        updateNoticeTitle = "資料庫說明",
+        updateNoticeBody = "資料庫附加元件每天按各區當地時間早上 06:18 開始更新，完成後發布，請在 CurseForge 上更新資料庫附加元件",
+    }
+else
+    TEXT = {
+        combinedTitle = "Mythic+ Info",
+        score = "Mythic+ Score",
+        weeklyVault = "Great Vault Progress",
+        weeklyDetails = "Weekly Mythic+ Details",
+        weeklyDetailsStats = "%s (Total %d, Timed |cff00ff00%d|r, OT |cffff4444%d|r)",
+        noScore = "No score",
+        clickDetails = "Click to open Mythic+ details",
+        clickTeleport = "Click to teleport to this dungeon",
+        teleportLocked = "Dungeon teleport not unlocked",
+        teleportCombat = "Teleport link cannot update in combat",
+        clickVault = "Click to open the Great Vault",
+        rightClickSettings = "Right-click to open settings",
+        dataPackMissing = "Regional ranking database missing",
+        dataPackInstall = "Install and enable: %s",
+        dataPackPurpose = "This plugin provides scores, ranks, and cutoffs",
+        updateNoticeTitle = "Database Notice",
+        updateNoticeBody = "Database plugins start updating daily at 06:18 local time in each region and are published when ready. Keep the database plugin updated on CurseForge.",
+    }
+end
 
--- The regional build shows the client's Chinese dungeon names; these short
--- forms keep the season cards narrow.
-local ABBREVIATIONS = IS_CN_BUILD and {
+-- Simplified Chinese short names keep the season cards narrow.
+local ABBREVIATIONS = UI_LOCALE == "zhCN" and {
     [239] = "执政", [556] = "萨隆", [161] = "通天", [402] = "学院",
     [557] = "风行", [558] = "魔导", [560] = "洞窟", [559] = "节点",
     [525] = "水闸", [499] = "隐修", [505] = "破晨", [503] = "回响",
@@ -286,7 +307,6 @@ local DATA_PACK_ADDONS = {
     cn = "QFXMythicRankData_CN",
 }
 
-local CLIENT_REGION_KEYS = { "us", "kr", "eu", "tw", "cn" }
 
 local SUPPORTED_LOAD_EVENTS = {
     LycheeGroup = true,
@@ -325,11 +345,8 @@ local function GetRequiredDataPack()
         local db = ns.GetDB()
         region = type(db) == "table" and db.selectedRegion or nil
     end
-    if not region and IS_CN_BUILD then
-        region = "cn"
-    end
-    if not region and type(_G.GetCurrentRegion) == "function" then
-        region = CLIENT_REGION_KEYS[SafeNumber(SafeCall(_G.GetCurrentRegion))]
+    if not region and ns.GetClientRegion then
+        region = ns.GetClientRegion()
     end
     return region, DATA_PACK_ADDONS[region] or "QFXMythicRankData_<REGION>"
 end
@@ -432,7 +449,7 @@ local function GetMapAbbreviation(mapID)
     local numericMapID = SafeNumber(mapID)
     local abbreviation = numericMapID and ABBREVIATIONS[numericMapID] or nil
     if abbreviation then return abbreviation end
-    if IS_CN_BUILD then
+    if USE_CLIENT_MAP_NAMES then
         local clientName = GetMapInfo(numericMapID)
         if type(clientName) == "string" and clientName ~= "" then return clientName end
     end
@@ -443,7 +460,7 @@ end
 
 local function GetMapDisplayName(mapID)
     local numericMapID = SafeNumber(mapID)
-    if IS_CN_BUILD then
+    if USE_CLIENT_MAP_NAMES then
         local clientName = GetMapInfo(numericMapID)
         if type(clientName) == "string" and clientName ~= "" then return clientName end
     end
@@ -671,12 +688,12 @@ local function CreateVaultProgressRow(parent, labelText)
     row.label = row:CreateFontString(nil, "OVERLAY")
     SetFont(row.label, 12, "OUTLINE")
     row.label:SetPoint("LEFT", row, "LEFT", 0, 0)
-    row.label:SetWidth(54)
+    row.label:SetWidth(62)
     row.label:SetJustifyH("LEFT")
     row.label:SetText(labelText)
     row.background = row:CreateTexture(nil, "BACKGROUND")
-    row.background:SetPoint("LEFT", row, "LEFT", 58, 0)
-    row.background:SetSize(130, 9)
+    row.background:SetPoint("LEFT", row, "LEFT", 66, 0)
+    row.background:SetSize(122, 9)
     row.background:SetColorTexture(0, 0, 0, 0.55)
     row.bar = CreateFrame("StatusBar", nil, row)
     row.bar:SetPoint("TOPLEFT", row.background, "TOPLEFT", 0, 0)
@@ -1214,7 +1231,7 @@ local function CreateSidePanel()
     SetFont(panel.dataPackNotice, 12, "OUTLINE")
     panel.dataPackNotice:SetPoint("TOPLEFT", panel, "TOPLEFT", 12, -31)
     panel.dataPackNotice:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -12, -31)
-    panel.dataPackNotice:SetHeight(56)
+    panel.dataPackNotice:SetHeight(68)
     panel.dataPackNotice:SetJustifyH("CENTER")
     panel.dataPackNotice:SetJustifyV("MIDDLE")
     panel.dataPackNotice:SetWordWrap(true)

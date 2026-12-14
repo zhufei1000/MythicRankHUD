@@ -85,11 +85,9 @@ local db
 local characterDB
 local databaseInitialized = false
 local englishTextWarningPrinted = false
-local CLIENT_LOCALE = type(GetLocale) == "function" and GetLocale() or nil
-local DB_GLOBAL_NAME = ADDON_NAME == "QFXMythicRankHUD" and "QFXMythicRankHUDDB"
-    or "QFXMythicRankHUDGlobalDB"
-local CHAR_DB_GLOBAL_NAME = ADDON_NAME == "QFXMythicRankHUD" and "QFXMythicRankHUDCharDB"
-    or "QFXMythicRankHUDGlobalCharDB"
+local UI_LOCALE = ns.UILocale or (type(GetLocale) == "function" and GetLocale())
+local DB_GLOBAL_NAME = "QFXMythicRankHUDGlobalDB"
+local CHAR_DB_GLOBAL_NAME = "QFXMythicRankHUDGlobalCharDB"
 local GOLD_R, GOLD_G, GOLD_B = 1.0, 0.82, 0.0
 
 local function CopyDefaults(target, defaults)
@@ -151,8 +149,14 @@ local function InitializeDatabase()
     -- settings box lost focus without edits; drop those so future default-text
     -- updates take effect. RUN_MEMBER_LINE also had an older default wording.
     local LEGACY_ANNOUNCE_TEMPLATES = {
+        RUN_GAIN_LINE_AD = {
+            "[MythicRankHUD-{date}]",
+            "[QFX config share {date} update]",
+            "[QFX配置分享{date}更新]",
+        },
         RUN_MEMBER_LINE = {
             "{name}: score <{score}> (+{scoreGain}) | {region} rank <~{rank}> (up <~{rankGain}>)",
+            "{name}: <{score}> (+{scoreGain}), rank <~{rank}> (up <~{rankGain}>), {nextTargetText}",
             "{name}：当前<{score}>分，本次提升<{scoreGain}>分；{region}排名<~{rank}>名，本次提升<~{rankGain}>名",
         },
         -- Bare "|" separators made the 12.x chat API reject these with
@@ -160,15 +164,18 @@ local function InitializeDatabase()
         -- pipes, so drop overrides that still match the old wording.
         MEMBER_WELCOME_FORMAT = {
             "Met {meetCount}x this month | {name} | M+ score: {score} | {region} rank ~{rank}. Welcome aboard, good luck!",
+            "Met {meetCount}x this month, {name}: M+ score {score}, {region} rank ~{rank}. Welcome aboard, good luck!",
             "{name}，本月第{meetCount}次遇到 | 现大秘境分数：{score}，{region}排名约 {rank} 名。欢迎加入，一起加油吧！",
             "{name}，本月第{meetCount}次遇到 | 現大秘境分數：{score}，{region}排名約 {rank} 名。歡迎加入，一起加油吧！",
         },
         MEMBER_WELCOME_AGAIN_FORMAT = {
             "{name} | met {meetCount}x this month | {scoreChangeText} | last met: {lastMeetTime}",
+            "{name}, met {meetCount}x this month, {scoreChangeText}, last met: {lastMeetTime}",
         },
     }
     for key, value in pairs(db.announceTexts) do
         local stale = value == L[key]
+            or (key == "RUN_GAIN_LINE_AD" and ns.IsBuiltInAdTemplate and ns.IsBuiltInAdTemplate(value))
         local legacy = LEGACY_ANNOUNCE_TEMPLATES[key]
         if not stale and type(legacy) == "table" then
             for _, legacyText in ipairs(legacy) do
@@ -304,8 +311,12 @@ local function FormatVersionTimestamp(version)
         "^(%d%d%d%d)(%d%d)(%d%d)(%d%d)(%d%d)"
     )
     if not year then return "--" end
+    -- This fallback parses the raw UTC dataVersion directly (no region
+    -- conversion), so keep an explicit UTC marker instead of the localized
+    -- wall-clock layout used when the summary module is available.
     return string.format(
-        L.DATA_TIME_FORMAT,
+        "%04d-%02d-%02d %02d:%02d UTC",
+        tonumber(year),
         tonumber(month),
         tonumber(day),
         tonumber(hour),
@@ -325,25 +336,37 @@ local function FormatScore(value, decimals)
     return string.format("%." .. tostring(decimals or 1) .. "f", value)
 end
 
+-- English clients read large ranks with thousands separators (256,811) or a
+-- K/M suffix; Chinese clients keep the 万/萬 convention.
+local function FormatThousands(value)
+    local digits = tostring(math.floor(math.abs(value) + 0.5))
+    local grouped = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    grouped = grouped:gsub("^,", "")
+    return (value < 0 and "-" or "") .. grouped
+end
+
 local function FormatInteger(value)
     if type(value) ~= "number" then
         return "--"
     end
-    return tostring(math.floor(value + 0.5))
+    return FormatThousands(value)
 end
 
 local function FormatCompactRank(value)
     if type(value) ~= "number" then
         return "--"
     end
-    if CLIENT_LOCALE == "zhCN" or CLIENT_LOCALE == "zhTW" then
+    if UI_LOCALE == "zhCN" or UI_LOCALE == "zhTW" then
         if value >= 10000 then
-            return string.format("%.1f万", value / 10000)
+            local unit = UI_LOCALE == "zhTW" and "萬" or "万"
+            return string.format("%.1f" .. unit, value / 10000)
         end
         return FormatInteger(value)
     end
     if value >= 1000000 then
         return string.format("%.2fM", value / 1000000)
+    elseif value >= 1000 then
+        return string.format("%.1fK", value / 1000)
     end
     return FormatInteger(value)
 end
@@ -810,8 +833,8 @@ local function RefreshHUDData(force)
     if hasExactTopRank and estimatedRank then
         SetRow(rows.rankRange, L.RANK_RANGE, FormatInteger(estimatedRank), 0.82, 0.82, 0.82)
     elseif hasRoundedTopRank and rankMin and rankMax then
-        local value = rankMin == rankMax and FormatInteger(rankMin)
-            or string.format(L.RANGE_JOIN, FormatInteger(rankMin), FormatInteger(rankMax))
+        local value = rankMin == rankMax and FormatCompactRank(rankMin)
+            or string.format(L.RANGE_JOIN, FormatCompactRank(rankMin), FormatCompactRank(rankMax))
         SetRow(rows.rankRange, L.RANK_RANGE, value, 0.82, 0.82, 0.82)
     elseif currentTop01 and topRankMax then
         SetRow(
@@ -1067,8 +1090,8 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
         InitializeDatabase()
         ns.ResolveSelectedRegion()
         if not englishTextWarningPrinted
-            and CLIENT_LOCALE ~= "zhCN"
-            and CLIENT_LOCALE ~= "zhTW"
+            and UI_LOCALE ~= "zhCN"
+            and UI_LOCALE ~= "zhTW"
             and (L.SCORE ~= "M+ Score"
                 or L.DETAIL_COLUMN_NAME ~= "Dungeon"
                 or L.VAULT_RAID ~= "Raid")

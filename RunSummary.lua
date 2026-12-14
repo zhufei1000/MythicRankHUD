@@ -1,5 +1,5 @@
 local _, ns = ...
-local L = ns.L
+local L = ns.L or {}
 local Util = ns.Util
 local RankTarget = ns.RankTarget
 
@@ -161,7 +161,9 @@ local function FormatRankValue(value)
     if type(value) ~= "number" then
         return "?"
     end
-    return tostring(math.floor(value + 0.5))
+    local digits = tostring(math.floor(value + 0.5))
+    local grouped = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    return (grouped:gsub("^,", ""))
 end
 
 -- Signed score difference for the "{scoreGain}" placeholder.
@@ -241,7 +243,7 @@ local function GetDataVersionParts(version, region)
     local era2 = math.floor(z / 146097)
     local doe2 = z - era2 * 146097
     local yoe2 = math.floor((doe2 - math.floor(doe2 / 1460) + math.floor(doe2 / 36524) - math.floor(doe2 / 146096)) / 365)
-    local yr = yoe2 * 400 + era2 * 146097
+    local yr = yoe2 + era2 * 400
     local doy2 = doe2 - (365 * yoe2 + math.floor(yoe2 / 4) - math.floor(yoe2 / 100))
     local mp = math.floor((5 * doy2 + 2) / 153)
     local dd2 = doy2 - math.floor((153 * mp + 2) / 5) + 1
@@ -249,15 +251,23 @@ local function GetDataVersionParts(version, region)
     if mm2 <= 2 then
         yr = yr + 1
     end
-    return mm2, dd2, localHour, localMin
+    return mm2, dd2, localHour, localMin, yr
+end
+
+local function FormatDataTime(year, month, day, hour, minute, locale)
+    -- Locale-specific layout; ISO year-month-day is the unambiguous fallback.
+    locale = locale or L
+    local format = type(locale.DATA_TIME_FORMAT) == "string"
+        and locale.DATA_TIME_FORMAT or "%04d-%02d-%02d %02d:%02d"
+    return string.format(format, year or 0, month, day, hour, minute)
 end
 
 local function FormatDataVersionLocal(version, region)
-    local month, day, hour, minute = GetDataVersionParts(version, region)
+    local month, day, hour, minute, year = GetDataVersionParts(version, region)
     if not month then
         return nil
     end
-    return string.format("%02d-%02d %02d:%02d", month, day, hour, minute)
+    return FormatDataTime(year, month, day, hour, minute)
 end
 
 -- Reads the data pack's update date and returns the region-local
@@ -282,20 +292,20 @@ local function GetPackDateText(region)
     if not month then
         return nil
     end
-    local separator = type(L) == "table" and L.PACK_DATE_SEPARATOR or "-"
+    local separator = (ns.AdText or L).PACK_DATE_SEPARATOR
     if type(separator) ~= "string" or separator == "" then
         separator = "-"
     end
     return tostring(month) .. separator .. tostring(day)
 end
 
-local function GetRegionLabel()
+local function GetRegionLabel(locale)
     local region = ns.GetSelectedRegion()
     if not region then
         return nil
     end
     local labelKey = "RUN_REGION_LABEL_" .. string.upper(tostring(region))
-    local localized = type(L) == "table" and L[labelKey] or nil
+    local localized = (locale or L)[labelKey]
     if type(localized) == "string" and localized ~= "" then
         return localized
     end
@@ -358,11 +368,11 @@ end
 -- the date on its own, so the full time stamp is only exposed as a
 -- placeholder for templates that ask for it.
 local function GetUpdateTimeText(region)
-    local month, day, hour, minute = GetLocalDataTime(region)
+    local month, day, hour, minute, year = GetLocalDataTime(region)
     if not month then
         return nil
     end
-    return string.format("%02d-%02d %02d:%02d", month, day, hour, minute)
+    return FormatDataTime(year, month, day, hour, minute, ns.AdText)
 end
 
  -- The report goes out in one burst: the client allows a few KB of burst
@@ -779,7 +789,7 @@ local function AnnounceRunMembers(members, generation)
     end
     if #messages == 0 then return end
     local ad = ExpandTemplate(GetAnnounceTemplate("RUN_GAIN_LINE_AD"), {
-        region = regionLabel or "",
+        region = GetRegionLabel(ns.AdText) or "",
         date = GetPackDateText(region) or "",
         updateTime = GetUpdateTimeText(region) or "",
     })

@@ -261,7 +261,7 @@ namespace.RunSummary = nil
 namespace.RefreshHUDData()
 snapshot = namespace.GetHUDSnapshot(false)
 assert(
-    snapshot.dataUpdated.value == "Updated: 08-31 14:07 UTC",
+    snapshot.dataUpdated.value == "Updated: 2026-08-31 14:07 UTC",
     "snapshot did not fall back to the UTC timestamp without the summary module"
 )
 
@@ -307,9 +307,9 @@ QFXMythicRankData.EstimateRank = function()
     }
 end
 local groupedSnapshot = namespace.GetHUDSnapshot(true)
-assert(groupedSnapshot.rank.value == "~#1051 (±50)",
+assert(groupedSnapshot.rank.value == "~#1,051 (±50)",
     "rounded score group did not show its middle rank and uncertainty")
-assert(groupedSnapshot.rankRange.value == "1001-1100",
+assert(groupedSnapshot.rankRange.value == "1,001-1,100",
     "rounded score group did not retain its full rank range")
 
 for _, frame in ipairs(createdFrames) do

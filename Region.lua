@@ -13,7 +13,18 @@ for _, definition in ipairs(REGIONS) do
     REGION_BY_KEY[definition.key] = definition
 end
 
--- Current-season fallback names keep the international UI in English even
+local CLIENT_REGION_KEYS = { "us", "kr", "eu", "tw", "cn" }
+
+function ns.GetClientRegion()
+    if type(GetCurrentRegion) == "function" then
+        local ok, regionID = pcall(GetCurrentRegion)
+        if ok then
+            return CLIENT_REGION_KEYS[ns.Util.SafeNumber(regionID)]
+        end
+    end
+end
+
+-- Current-season fallback names keep the English UI in English even
 -- when the regional data pack is temporarily unavailable. The data pack's
 -- season dungeon metadata remains the primary source so future seasons do not
 -- require a HUD update merely to learn new abbreviations.
@@ -67,13 +78,13 @@ function ns.GetSelectedRegion()
 end
 
 function ns.GetSelectedRegionLabel()
-    local definition = REGION_BY_KEY[ns.GetSelectedRegion()]
-    return definition and definition.label or nil
+    return ns.GetRegionLabel(ns.GetSelectedRegion())
 end
 
 function ns.GetRegionLabel(region)
     local definition = REGION_BY_KEY[region]
-    return definition and definition.label or nil
+    if not definition then return nil end
+    return ns.L["RUN_REGION_LABEL_" .. region:upper()] or definition.label
 end
 
 function ns.ResolveSelectedRegion()

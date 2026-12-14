@@ -261,8 +261,10 @@ local function BuildRanking(score)
             local target = cutoffs[index]
             if score >= lower.score and score < target.score then
                 ranking.bracketKind = "between"
-                ranking.bracketLow = lower.percent
-                ranking.bracketHigh = target.percent
+                -- target is the stricter cutoff (smaller top %), so it is the
+                -- low end of the bracket: "Top 10%-25%", never "25%-10%".
+                ranking.bracketLow = target.percent
+                ranking.bracketHigh = lower.percent
                 break
             end
         end
